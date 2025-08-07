@@ -15,9 +15,10 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import {BleManager} from 'react-native-ble-plx';
 import Images from '../../assets/images/Images';
-import {RetryIcon } from '../../assets/icons/Icons';
+import {RetryIcon} from '../../assets/icons/Icons';
 import deviceApi from '../../utils/deviceApi';
 import CommonHeader from '../../components/layout/header';
+import {Colors} from '../../constants/themes';
 
 const bleManager = new BleManager();
 
@@ -452,7 +453,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerBackground: {
-    position: 'absolute',
     top: 0,
     left: 0,
     zIndex: 0,
@@ -460,7 +460,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   header: {
-    marginTop: 25,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -475,6 +474,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 20,
     zIndex: 1,
+    marginTop: 59,
+    backgroundColor: Colors.background,
   },
   contentContainer: {
     flexGrow: 1,
@@ -486,7 +487,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#2C3E50',
-    marginTop: 30,
     marginBottom: 10,
     textAlign: 'center',
   },

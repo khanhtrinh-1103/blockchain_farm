@@ -51,9 +51,8 @@ const ChatBotModal = () => {
             </TouchableOpacity>
           </View>
 
-          {/* WebView chat */}
           <WebView
-            source={{ uri: 'https://chatgpt.com/' }} // hoặc https://chat.openai.com nếu đã login
+            source={{ uri: 'https://chatgpt.com/' }}
             style={styles.webview}
             javaScriptEnabled
             domStorageEnabled

@@ -5,7 +5,7 @@ import CustomTabBar from '../components/ui/CustomTabBar';
 import { AiIcon, HomeIcon, InfoIcon, SettingsIcon } from '../assets/icons/Icons';
 import WorkManagementApp from '../screens/FarmerDailyTasks/FarmerDailyTasks';
 import SettingScreen from '../screens/SettingScreen/SettingScreen';
-import WarehouseManagement from '../screens/WarehouseManagement/WarehouseManagement';
+import AiSeasonalSuggestions from '../screens/AiSeasonalSuggestions/AiSeasonalSuggestions';
 const Tab = createBottomTabNavigator();
 
 const BottomTabNavigator = () => {
@@ -28,7 +28,7 @@ const BottomTabNavigator = () => {
       />
       <Tab.Screen
         name="Wishlist"
-        component={WorkManagementApp} 
+        component={WorkManagementApp}
         options={{
           // tabBarLabel: 'Wishlist',
           tabBarIcon: ({ color, size }) => <SettingsIcon name="heart" color={color} size={size} />,
@@ -36,7 +36,7 @@ const BottomTabNavigator = () => {
       />
       <Tab.Screen
         name="Search"
-        component={WarehouseManagement} 
+        component={AiSeasonalSuggestions}
         options={{
           // tabBarLabel: 'Search',
           tabBarIcon: ({ color, size }) => <AiIcon name="search" color={color} size={size} />,
@@ -44,7 +44,7 @@ const BottomTabNavigator = () => {
       />
       <Tab.Screen
         name="Settings"
-        component={SettingScreen} 
+        component={SettingScreen}
         options={{
           // tabBarLabel: 'Setting',
           tabBarIcon: ({ color, size }) => <InfoIcon name="settings" color={color} size={size} />,
