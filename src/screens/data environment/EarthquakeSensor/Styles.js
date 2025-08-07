@@ -1,0 +1,186 @@
+import { StyleSheet } from "react-native";
+import { Colors } from "../../../constants/themes";
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    position: 'relative',
+
+  },
+  scrollContent: {
+    flexGrow: 1,
+    marginTop: 40,
+    backgroundColor:Colors.background,
+  },
+  alertCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    margin: 15,
+    padding: 20,
+    borderRadius: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  alertIcon: {
+    fontSize: 24,
+    marginRight: 10,
+  },
+  alertText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  magnitudeCard: {
+    backgroundColor: 'white',
+    margin: 15,
+    padding: 20,
+    borderRadius: 15,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  magnitudeLabel: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 10,
+  },
+  magnitudeValue: {
+    fontSize: 48,
+    fontWeight: 'bold',
+    color: '#1976D2',
+    marginBottom: 10,
+  },
+  magnitudeDescription: {
+    fontSize: 16,
+    color: '#333',
+    marginBottom: 20,
+  },
+  magnitudeScale: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    height: 60,
+  },
+  scaleBar: {
+    width: 20,
+    marginHorizontal: 2,
+    borderRadius: 2,
+  },
+  dataGrid: {
+    flexDirection: 'row',
+    margin: 15,
+    gap: 10,
+  },
+  dataCard: {
+    flex: 1,
+    backgroundColor: 'white',
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  dataIcon: {
+    fontSize: 24,
+    marginBottom: 8,
+  },
+  dataLabel: {
+    fontSize: 12,
+    color: '#666',
+    marginBottom: 5,
+  },
+  dataValue: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  waveformCard: {
+    backgroundColor: 'white',
+    margin: 15,
+    padding: 20,
+    borderRadius: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  waveformTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+  waveform: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    height: 80,
+  },
+  waveBar: {
+    width: 4,
+    borderRadius: 2,
+  },
+  updateCard: {
+    backgroundColor: 'white',
+    margin: 15,
+    padding: 15,
+    borderRadius: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  updateLabel: {
+    fontSize: 14,
+    color: '#666',
+  },
+  updateTime: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  controlPanel: {
+    padding: 15,
+  },
+  controlButton: {
+    backgroundColor: '#1976D2',
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  calibrateButton: {
+    backgroundColor: '#FF9800',
+  },
+  buttonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  statusIndicator: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  statusText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+});
+export default styles;

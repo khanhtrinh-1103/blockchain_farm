@@ -1,0 +1,333 @@
+import { StyleSheet } from "react-native";
+
+const styles = StyleSheet.create({
+  statsGrid: {
+    marginBottom: 20,
+    flexDirection: 'row',
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    marginBottom: 12,
+    gap: 8,
+  },
+  statCard: {
+    width: '45%',
+    borderRadius: 12,
+    padding: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 120,
+  },
+  dayUnitsCard: {
+    backgroundColor: '#46C586',
+  },
+  monthlyUnitsCard: {
+    backgroundColor: '#38A3A5',
+  },
+  usageMeterCard: {
+    backgroundColor: '#38A3A5',
+    flexDirection: 'column',
+    justifyContent: 'center',
+  },
+  payCard: {
+    backgroundColor: '#46C586',
+  },
+  container: {
+    flex: 1,
+    position: 'relative',
+  },
+  headerBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    zIndex: -1,
+    height: 300,
+    width: '100%',
+  },
+  profileContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  profileImage: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+  },
+  content: {
+    position: 'relative',
+    marginTop: 20,
+    zIndex: 1,
+    backgroundColor: '#E0FFFF',
+  },
+  scrollContent: {
+    paddingBottom: 30,
+  },
+  dashboardCard: {
+    backgroundColor: 'white',
+    margin: 16,
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  statNumber: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: 'white',
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: 14,
+    color: 'white',
+    textAlign: 'center',
+    fontWeight: '500',
+  },
+  meterIcon: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  weatherInfo: {
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginBottom: 20,
+    gap: 15,
+  },
+  weatherItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  weatherIcon: {
+    width: 24,
+    height: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cloudIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#04709A',
+  },
+  weatherTemp: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#04709A',
+  },
+  optionsMenu: {
+    alignItems: 'flex-end',
+  },
+  sensorSection: {
+    backgroundColor: 'white',
+    margin: 16,
+    marginTop: 0,
+    borderRadius: 20,
+    padding: 24,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+  sectionHeader: {
+    marginBottom: 20,
+    alignItems: 'center',
+  },
+  sectionTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginBottom: 8,
+  },
+  sectionSubtitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  sectionSubtitleText: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '500',
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#4CAF50',
+    shadowColor: '#4CAF50',
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 0.8,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  sensorGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  sensorCard: {
+    width: '47%',
+    borderRadius: 20,
+    padding: 20,
+    minHeight: 160,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  sensorCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+  sensorCardContent: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  earthquakeSensorCard: {
+    backgroundColor: '#FF6B6B',
+  },
+  fireWaterSensorCard: {
+    backgroundColor: '#4ECDC4',
+  },
+  farmManagerCard: {
+    backgroundColor: '#8BC34A',
+  },
+  soilPHSensorCard: {
+    backgroundColor: '#45B7D1',
+  },
+  dashboardSensorCard: {
+    backgroundColor: '#9C27B0',
+  },
+  viewAllCard: {
+    backgroundColor: '#f8f9fa',
+    borderWidth: 2,
+    borderColor: '#e9ecef',
+    borderStyle: 'dashed',
+  },
+  sensorIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 44,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sensorIcon: {
+    fontSize: 24,
+  },
+  sensorTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: 'white',
+    marginBottom: 4,
+  },
+  sensorSubtitle: {
+    fontSize: 13,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginBottom: 12,
+    lineHeight: 18,
+  },
+  sensorMetrics: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 4,
+  },
+  metricValue: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  metricUnit: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.7)',
+    fontWeight: '500',
+  },
+  sensorStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginRight: 6,
+  },
+  statusText: {
+    fontSize: 11,
+    color: 'white',
+    fontWeight: '600',
+  },
+  viewAllContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  viewAllIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#e9ecef',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  viewAllIconText: {
+    fontSize: 24,
+    color: '#6c757d',
+    fontWeight: 'bold',
+  },
+  viewAllTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#495057',
+    marginBottom: 2,
+  },
+  viewAllSubtitle: {
+    fontSize: 12,
+    color: '#6c757d',
+  },
+  refreshButton: {
+    backgroundColor: '#46C586',
+    padding: 15,
+    borderRadius: 12,
+    margin: 16,
+    alignItems: 'center',
+  },
+  refreshButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+});
+export default styles;
