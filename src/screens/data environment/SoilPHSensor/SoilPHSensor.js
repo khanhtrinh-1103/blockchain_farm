@@ -23,7 +23,6 @@ const SoilPHSensor = () => {
   const [lastCalibration, setLastCalibration] = useState(new Date());
   const [isConnected, setIsConnected] = useState(true);
 
-  // Sử dụng useMemo để tạo Animated.Value một lần
   const phAnimation = useMemo(() => new Animated.Value(7), []);
   const colorAnimation = useMemo(() => new Animated.Value(0), []);
   const pulseAnimation = useMemo(() => new Animated.Value(1), []);
@@ -182,7 +181,7 @@ const SoilPHSensor = () => {
   return (
     <SafeAreaView style={styles.container}>
       <CommonHeader
-        title="CẢM BIẾN pH ĐẤT"
+        title="Độ pH đất"
         rightActions={rightActions}
         showLogo={false}
         showBackButton={true}

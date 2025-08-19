@@ -175,6 +175,7 @@ const UpdateProfileScreen = () => {
             userId: result.data.userId || result.data._id,
             verifyType: 'verify-phone-again',
             phone: updateData.phone,
+            otp: result.data.otp,
             onSuccess: async () => {
               const updateResult = await updateUserProfile({
                 ...updateData,

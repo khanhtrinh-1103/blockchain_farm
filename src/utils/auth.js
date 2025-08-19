@@ -133,6 +133,7 @@ export const register = async ({
         success: true,
         userId: response.data.data.userId?.toString(),
         type: response.data.data.type,
+        otp: response.data.data.otp,
       };
     }
 
@@ -200,6 +201,7 @@ export const resendOtp = async (userId, type, contact) => {
         success: true,
         userId: response.data.data.userId,
         type: response.data.data.type,
+        
       };
     }
     if (response.data.message.includes('exceeded the maximum number')) {
@@ -242,11 +244,11 @@ export const forgotPassword = async (email, phone) => {
       response.data.success &&
       response.data.message.includes('Send otp successfully')
     ) {
-      const {userId, type} = response.data.data || {};
+      const {userId, type,otp} = response.data.data || {};
       if (!userId || !type) throw new Error('Thiếu userId hoặc verifyType');
       storage.set('userId', userId.toString());
       storage.set('verifyType', type);
-      return {success: true, userId, type};
+      return {success: true, userId, type,otp};
     }
     throw new Error(response.data.message || 'Lỗi gửi OTP');
   } catch (error) {

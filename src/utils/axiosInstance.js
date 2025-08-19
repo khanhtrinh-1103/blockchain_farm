@@ -3,9 +3,10 @@ import Config from 'react-native-config';
 import { getToken, getRefreshToken, storage, refreshAccessToken, logout } from './auth';
 
 const api = axios.create({
-  baseURL: Config.API_URL,
+  baseURL: Config.API_URL || '',
   timeout: 100000,
 });
+
 
 api.interceptors.request.use(
   async config => {
@@ -13,6 +14,12 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+     // 🚀 Log URL thật sự đang gọi
+    console.log('🌐 API Request:', {
+      method: config.method?.toUpperCase(),
+      url: `${config.baseURL || ''}${config.url}`,
+      baseURL: config.baseURL,
+    });
     return config;
   },
   error => Promise.reject(error)

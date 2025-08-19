@@ -120,7 +120,7 @@ const EarthquakeSensor = () => {
   return (
     <View style={styles.container}>
       <CommonHeader
-        title="Quản Lý Công Việc"
+        title="Cam biến động đất"
         rightActions={rightActions}
         showBackButton={true}
       />

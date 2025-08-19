@@ -60,16 +60,20 @@ const ForgotPasswordScreen = ({navigation}) => {
 
     setIsLoading(true);
     try {
-      const {success, userId, type} = await forgotPassword(
+      const {success, userId, type,otp} = await forgotPassword(
+        
         inputType === 'email' ? inputValue : null,
         inputType === 'phone' ? inputValue : null,
       );
+              console.log('hihi',otp);
+
       if (success) {
         navigation.navigate('OtpVerification', {
           userId,
           verifyType: type,
           email: inputType === 'email' ? inputValue : '',
           phone: inputType === 'phone' ? inputValue : '',
+          otp,
         });
       }
     } catch (error) {

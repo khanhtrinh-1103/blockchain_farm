@@ -5,6 +5,8 @@ import CustomTabBar from '../components/ui/CustomTabBar';
 import { AiIcon, HomeIcon, InfoIcon, SettingsIcon } from '../assets/icons/Icons';
 import WorkManagementApp from '../screens/FarmerDailyTasks/FarmerDailyTasks';
 import SettingScreen from '../screens/SettingScreen/SettingScreen';
+import TemplateListScreen from '../screens/TemplateList/TemplateListScreen';
+import IconDisplayScreen from '../screens/IconDisplay/IconDisplayScreen';
 import AiSeasonalSuggestions from '../screens/AiSeasonalSuggestions/AiSeasonalSuggestions';
 const Tab = createBottomTabNavigator();
 

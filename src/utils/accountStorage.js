@@ -68,7 +68,7 @@ export const updateAccountInfo = (userId, updates) => {
   try {
     const savedAccounts = getSavedAccounts();
     const accountIndex = savedAccounts.findIndex(acc => acc.userId === userId);
-    
+
     if (accountIndex !== -1) {
       savedAccounts[accountIndex] = {
         ...savedAccounts[accountIndex],
@@ -89,8 +89,8 @@ export const updateAccountInfo = (userId, updates) => {
 export const getCurrentAccount = () => {
   try {
     const currentUserId = storage.getString('userId');
-    if (!currentUserId) return null;
-    
+    if (!currentUserId) {return null;}
+
     const savedAccounts = getSavedAccounts();
     return savedAccounts.find(acc => acc.userId === currentUserId) || null;
   } catch (error) {
@@ -107,14 +107,12 @@ export const switchToAccount = (account) => {
       return false;
     }
 
-    // Đặt lại toàn bộ storage với thông tin tài khoản mới
     storage.set('userId', account.userId.toString());
-    storage.set('userToken', account.refreshToken || ''); // Giả sử refreshToken có thể dùng làm userToken tạm thời
+    storage.set('userToken', account.refreshToken || '');
     storage.set('refreshToken', account.refreshToken || '');
     const isEmail = !!account.email;
     storage.set(isEmail ? 'email' : 'phone', isEmail ? account.email : account.phone || '');
 
-    // Xóa các giá trị không liên quan để tránh xung đột
     ['email', 'phone'].forEach(key => {
       if (!(isEmail ? key === 'email' : key === 'phone')) {
         storage.delete(key);

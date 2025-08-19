@@ -23,6 +23,51 @@ import { Colors } from '../../constants/themes';
 const QRCodeScanner = () => {
   const [isScanning, setIsScanning] = useState(false);
   const navigation = useNavigation();
+  const [hasPermission, setHasPermission] = useState(false);
+
+const handleScanQRCode = async () => {
+  const granted = await checkCameraPermission();
+  if (!granted) {
+    Alert.alert('Lỗi', 'Vui lòng cấp quyền truy cập camera.');
+    return;
+  }
+  setHasPermission(true);
+  setIsScanning(true);
+};
+
+const renderCameraView = () => {
+  if (!hasPermission) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ color: 'white' }}>Đang kiểm tra quyền camera...</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.cameraContainer}>
+      <View style={styles.cameraHeader}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => setIsScanning(false)}>
+          <GoBackIcon name="arrow-back-outline" size={24} color="white" />
+        </TouchableOpacity>
+        <Text style={styles.cameraTitle}>Quét mã QR của bạn</Text>
+        <View style={styles.placeholder} />
+      </View>
+
+      <RNCamera
+        style={styles.scannerFrame}
+        captureAudio={false}
+        onBarCodeRead={onBarCodeRead}
+        barCodeTypes={[RNCamera.Constants.BarCodeType.qr]}
+      >
+        {/* overlay */}
+      </RNCamera>
+    </View>
+  );
+};
+
 
   // Hàm kiểm tra và yêu cầu quyền camera
   const checkCameraPermission = async () => {
@@ -49,14 +94,6 @@ const QRCodeScanner = () => {
   };
 
   // Hàm xử lý quét mã QR bằng camera (react-native-camera)
-  const handleScanQRCode = async () => {
-    const hasPermission = await checkCameraPermission();
-    if (!hasPermission) {
-      Alert.alert('Lỗi', 'Vui lòng cấp quyền truy cập camera.');
-      return;
-    }
-    setIsScanning(true);
-  };
 
   // Hàm xử lý khi quét được mã QR từ camera
   const onBarCodeRead = (e) => {
@@ -143,42 +180,7 @@ const QRCodeScanner = () => {
     </View>
   );
 
-  const renderCameraView = () => (
-    <View style={styles.cameraContainer}>
-      <View style={styles.cameraHeader}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => setIsScanning(false)}>
-          <GoBackIcon name="arrow-back-outline" size={24} color="white" />
-        </TouchableOpacity>
-        <Text style={styles.cameraTitle}>Quét mã QR của bạn</Text>
-        <View style={styles.placeholder} />
-      </View>
 
-      <RNCamera
-        style={styles.scannerFrame}
-        onBarCodeRead={onBarCodeRead}
-        captureAudio={false}
-        barCodeTypes={[RNCamera.Constants.BarCodeType.qr]}
-      >
-        <View style={styles.scannerOverlay}>
-          <View style={styles.scannerBox}>
-            <View style={[styles.corner, styles.topLeft]} />
-            <View style={[styles.corner, styles.topRight]} />
-            <View style={[styles.corner, styles.bottomLeft]} />
-            <View style={[styles.corner, styles.bottomRight]} />
-          </View>
-        </View>
-      </RNCamera>
-
-      <TouchableOpacity
-        style={styles.scanButtonCamera}
-        onPress={() => console.log('Đang quét...')}>
-        <QRCodeIcon style={styles.scanIconCamera} />
-        <Text style={styles.scanButtonTextCamera}>Quét mã QR</Text>
-      </TouchableOpacity>
-    </View>
-  );
 
   return (
     <SafeAreaView style={styles.container}>

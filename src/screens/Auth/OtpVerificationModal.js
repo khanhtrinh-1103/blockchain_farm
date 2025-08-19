@@ -20,11 +20,19 @@ import Images from '../../assets/images/Images';
 const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
 
 const OtpVerificationScreen = ({route, navigation}) => {
-  const {userId, verifyType, email, phone} = route.params;
+  const {userId, verifyType, email, phone, otp: initialOtp} = route.params;
+  console.log('🔔 OtpVerificationScreen params:',initialOtp);
+
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isVerifying, setIsVerifying] = useState(false);
   const [resendCount, setResendCount] = useState(0);
   const [timer, setTimer] = useState(30);
+  useEffect(() => {
+    if (initialOtp) {
+      const otpDigits = initialOtp.split('');
+      setOtp(otpDigits);
+    }
+  }, [initialOtp]);
 
   // Effect để quản lý timer
   useEffect(() => {
@@ -255,7 +263,17 @@ const OtpVerificationScreen = ({route, navigation}) => {
         <Text style={styles.description}>
           Code sẽ được gửi đến {email || phone}
         </Text>
-
+        {initialOtp && (
+          <Text
+            style={{
+              fontSize: 18,
+              color: 'green',
+              textAlign: 'center',
+              marginVertical: 12,
+            }}>
+             Mã OTP : {initialOtp}
+          </Text>
+        )}
         {/* OTP Input */}
         <View style={styles.otpContainer}>
           {otp.map((digit, index) => (
@@ -374,7 +392,7 @@ const styles = StyleSheet.create({
     color: '#2196F3',
   },
   description: {
-    fontSize: 14,
+    fontSize: 20,
     color: '#666',
     textAlign: 'center',
     marginBottom: 30,

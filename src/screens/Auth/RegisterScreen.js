@@ -173,6 +173,7 @@ const RegisterScreen = ({navigation}) => {
                   verifyType: result.type,
                   cccd: data.cccd,
                   phone: data.phone,
+                  otp: result.otp,
                 }),
             },
           ],
