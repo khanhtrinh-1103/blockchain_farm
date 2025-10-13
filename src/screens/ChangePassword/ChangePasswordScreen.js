@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { changePassword } from '../../utils/auth'; // Import từ file auth.js
+import { changePassword } from '../../api/userApi'; // Import từ file auth.js
 
 const ChangePasswordScreen = ({ navigation }) => {
   const [currentPassword, setCurrentPassword] = useState('');

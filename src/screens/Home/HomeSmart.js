@@ -99,7 +99,7 @@ const SmartHomeScreen = () => {
   );
 
   const renderAddDeviceOption = ({item}) => (
-    <TouchableOpacity 
+    <TouchableOpacity
       style={styles.addDeviceOption}
       onPress={() => {
         setShowAddDeviceModal(false);
@@ -107,7 +107,9 @@ const SmartHomeScreen = () => {
           navigation.navigate('NoBottontabNavigator', {screen:'BluetoothApp'});
         } else  if(item.title === 'Scan Qr-code') {
           navigation.navigate('NoBottontabNavigator', {screen:'QRCodeScanner'});
-        } 
+        } else  if(item.title === 'Manually from template') {
+          navigation.navigate('NoBottontabNavigator', {screen:'TemplateList'});
+        }
         else {
           console.log(`Selected: ${item.title}`);
         }

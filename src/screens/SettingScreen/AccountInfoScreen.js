@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import {getUserProfile} from '../../utils/auth';
+import {getUserProfile} from '../../api/auth';
 import {GoBackIcon} from '../../assets/icons/Icons';
 import Images from '../../assets/images/Images';
 import Config from 'react-native-config';

@@ -1,75 +1,80 @@
-import React, {useState} from 'react';
+import React, {useState, useCallback} from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   Image,
   Dimensions,
+  Alert,
 } from 'react-native';
-import {forgotPassword} from '../../utils/auth';
+import {useNavigation} from '@react-navigation/native';
+import HookForm from '../../components/ui/hookform';
+import {forgotPassword} from '../../api/userApi';
 import Images from '../../assets/images/Images';
 import {Colors} from '../../constants/themes';
+import LoadingOverlay from '../../components/ui/LoadingOverlay';
+import Button from '../../components/ui/ButtonComponent';
+import {showMessage} from 'react-native-flash-message';
 
 const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
 
-const ForgotPasswordScreen = ({navigation}) => {
-  const [inputValue, setInputValue] = useState('');
-  const [inputType, setInputType] = useState('email'); // 'email' hoặc 'phone'
+const ForgotPasswordScreen = () => {
+  const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
+  const [isValidForm, setIsValidForm] = useState(false);
+  const [formData, setFormData] = useState({});
 
-  // Validate email
-  const isValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const isValidPhone = phone => /^(0[3|5|7|8|9])+([0-9]{8})$/.test(phone);
+  const fields = [
+    {
+      name: 'emailOrPhone',
+      placeholder: 'Nhập email hoặc số điện thoại',
+      type: 'emailOrPhone',
+      required: true,
+    },
+  ];
 
-  const handleInputChange = text => {
-    setInputValue(text);
-    if (text.includes('@')) {
-      setInputType('email');
-    } else if (text.match(/^[0-9]/)) {
-      setInputType('phone');
-    }
-  };
-
-  const handleSubmit = async () => {
-    if (!inputValue.trim()) {
-      Alert.alert('Lỗi', 'Vui lòng nhập email hoặc số điện thoại');
+  const handleSubmit = useCallback(async () => {
+    if (!isValidForm) {
+      showMessage({
+        message: 'Lỗi',
+        description: 'Vui lòng nhập đúng định dạng email hoặc số điện thoại',
+        type: 'danger',
+      });
       return;
     }
 
-    let isValid = false;
-    let message = '';
-    if (inputType === 'email') {
-      isValid = isValidEmail(inputValue);
-      message = 'Email không hợp lệ';
-    } else {
-      isValid = isValidPhone(inputValue);
-      message = 'Số điện thoại không hợp lệ';
-    }
-
-    if (!isValid) {
-      Alert.alert('Lỗi', message);
+    const inputValue = formData.emailOrPhone?.trim();
+    if (!inputValue) {
+      showMessage({
+        message: 'Lỗi',
+        description: 'Vui lòng nhập  email hoặc số điện thoại',
+        type: 'danger',
+      });
       return;
     }
+
+    const isEmail = inputValue.includes('@');
+    const isPhone = /^[0-9]{10,11}$/.test(inputValue);
 
     setIsLoading(true);
     try {
-      const {success, userId, type} = await forgotPassword(
-        inputType === 'email' ? inputValue : null,
-        inputType === 'phone' ? inputValue : null,
+      const {success, userId, type, otp} = await forgotPassword(
+        isEmail ? inputValue : null,
+        isPhone ? inputValue : null,
       );
+
       if (success) {
-        navigation.navigate('OtpVerification', {
+        navigation.replace('OtpVerification', {
           userId,
           verifyType: type,
-          email: inputType === 'email' ? inputValue : '',
-          phone: inputType === 'phone' ? inputValue : '',
+          email: isEmail ? inputValue : '',
+          phone: isPhone ? inputValue : '',
+          otp,
         });
       }
     } catch (error) {
@@ -79,14 +84,21 @@ const ForgotPasswordScreen = ({navigation}) => {
         'Response:',
         error.response?.data,
       );
-      Alert.alert('Lỗi', error.message || 'Có lỗi xảy ra. Vui lòng thử lại.');
+      showMessage({
+        message:'Lỗi',
+        description: error.message || 'Có lỗi xảy ra. Vui lòng thử lại.',
+        type: 'danger',
+      });
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [formData, isValidForm, navigation]);
 
   return (
     <SafeAreaView style={styles.wrapper}>
+      {/* Overlay loading */}
+      {isLoading && <LoadingOverlay />}
+
       <Image
         source={Images.common.group1}
         style={styles.backgroundImage1}
@@ -97,6 +109,7 @@ const ForgotPasswordScreen = ({navigation}) => {
         style={styles.backgroundImage2}
         resizeMode="cover"
       />
+
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboardAvoidingView}>
@@ -105,7 +118,7 @@ const ForgotPasswordScreen = ({navigation}) => {
             <TouchableOpacity
               style={styles.backButton}
               onPress={() => navigation.goBack()}>
-              <Text style={styles.backButtonText}>← Quên mật khẩu</Text>
+              <Text style={styles.backButtonText}>Quên mật khẩu</Text>
             </TouchableOpacity>
           </View>
 
@@ -122,38 +135,22 @@ const ForgotPasswordScreen = ({navigation}) => {
               Nhập email hoặc số điện thoại của bạn để nhận mã OTP
             </Text>
 
-            <View style={styles.inputContainer}>
-              <View style={styles.inputWrapper}>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="Email hoặc số điện thoại"
-                  value={inputValue}
-                  onChangeText={handleInputChange}
-                  keyboardType={
-                    inputType === 'email' ? 'email-address' : 'phone-pad'
-                  }
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              </View>
-              {inputValue.length > 0 && (
-                <Text style={styles.inputTypeIndicator}>
-                  {inputType === 'email' ? '📧 Email' : '📱 Số điện thoại'}
-                </Text>
-              )}
-            </View>
+            {/* HookForm */}
+            <HookForm
+              fields={fields}
+              defaultValues={{emailOrPhone: ''}}
+              onChangeForm={setFormData}
+              onValidChange={setIsValidForm}
+            />
 
-            <TouchableOpacity
-              style={[
-                styles.submitButton,
-                isLoading && styles.submitButtonDisabled,
-              ]}
-              onPress={handleSubmit}
-              disabled={isLoading}>
-              <Text style={styles.submitButtonText}>
-                {isLoading ? 'Đang gửi...' : 'Gửi mã OTP'}
-              </Text>
-            </TouchableOpacity>
+            <View style={{alignItems: 'center'}}>
+              <Button.main
+                title={isLoading ? 'Đang gửi...' : 'Gửi mã OTP'}
+                onPress={handleSubmit}
+                disabled={!isValidForm || isLoading}
+                style={styles.submitButton}
+              />
+            </View>
 
             <View style={styles.alternativeContainer}>
               <Text style={styles.alternativeText}>Hoặc</Text>
@@ -177,7 +174,7 @@ const ForgotPasswordScreen = ({navigation}) => {
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
-    backgroundColor: '#E8F4F8',
+    backgroundColor: 'white',
   },
   backgroundImage1: {
     position: 'absolute',
@@ -235,55 +232,8 @@ const styles = StyleSheet.create({
     marginBottom: 40,
     lineHeight: 24,
   },
-  inputContainer: {
-    marginBottom: 30,
-  },
-  inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    paddingHorizontal: 15,
-    paddingVertical: 15,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  inputIcon: {
-    marginRight: 12,
-  },
-  textInput: {
-    flex: 1,
-    fontSize: 15,
-    color: '#333',
-  },
-  inputTypeIndicator: {
-    fontSize: 12,
-    color: Colors.primary,
-    marginTop: 8,
-    marginLeft: 15,
-    fontWeight: '500',
-  },
   submitButton: {
-    backgroundColor: Colors.primary,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-  },
-  submitButtonDisabled: {
-    opacity: 0.6,
-  },
-  submitButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    marginTop: 10,
   },
   alternativeContainer: {
     alignItems: 'center',

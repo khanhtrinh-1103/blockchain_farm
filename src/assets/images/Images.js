@@ -20,13 +20,17 @@ const Images = {
     Object:require('./common/Objects.png'),
     qr1:require('./common/qr1.png'),
     profile1:require('./common/profile.jpg'),
-
-    
     profile: require('./common/profile.png'),
     boading1: require('./common/boading1.png'),
-    boading2: require('./common/boading2.png'), 
+    boading2: require('./common/boading2.png'),
     boading3: require('./common/boading3.png'),
     boading4: require('./common/boading4.png'),
+    device: require('./common/device.png'),
+    key_value:require('./common/key_value.png'),
+    button:require('./common/button.png'),
+    frame:require('./common/frame.png'),
+    level:require('./common/level.png'),
+
 
   },
   auth: {

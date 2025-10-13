@@ -12,7 +12,7 @@ import {
   ImageBackground,
   Dimensions,
 } from 'react-native';
-import { getFarmsByUserId } from '../../../utils/apiFarm';
+import { getFarmsByUserId } from '../../../api/apiFarm';
 import Images from '../../../assets/images/Images';
 import Config from 'react-native-config';
 import CommonHeader from '../../../components/layout/header'; // Giả sử CommonHeader nằm cùng thư mục hoặc điều chỉnh đường dẫn import

@@ -24,7 +24,7 @@ import {
   updateRole,
   deleteRole,
   fetchRoleById,
-} from '../../utils/apiService';
+} from '../../api/apiService';
 import {Colors} from '../../constants/themes';
 
 const {width: screenWidth} = Dimensions.get('window');

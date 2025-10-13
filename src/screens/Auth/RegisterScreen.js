@@ -3,20 +3,19 @@ import {
   View,
   StyleSheet,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   Image,
   Dimensions,
-  Alert,
   Text,
-  ActivityIndicator,
   StatusBar,
 } from 'react-native';
 import HookForm from '../../components/ui/hookform';
-import {register} from '../../utils/auth';
+import {register} from '../../api/auth';
 import Images from '../../assets/images/Images';
 import Button from '../../components/ui/ButtonComponent';
 import {Colors, FontWeights} from '../../constants/themes';
+import LoadingOverlay from '../../components/ui/LoadingOverlay';
+import {showMessage} from 'react-native-flash-message';
 
 const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
 const MIN_PASSWORD_LENGTH = 6;
@@ -26,8 +25,8 @@ const inputFields = [
     name: 'fullName',
     placeholder: 'Họ và tên',
     autoCapitalize: 'words',
-    validateType: 'fullName',
     required: true,
+    validateType: 'text',
     validate: value => {
       if (!value || value.trim().length < 2) {
         return 'Họ và tên phải có ít nhất 2 ký tự';
@@ -39,8 +38,8 @@ const inputFields = [
     name: 'userName',
     placeholder: 'Tên người dùng',
     autoCapitalize: 'none',
-    validateType: 'userName',
     required: true,
+    validateType: 'userName',
     validate: value => {
       if (!value || value.trim().length < 3) {
         return 'Tên người dùng phải có ít nhất 3 ký tự';
@@ -52,8 +51,8 @@ const inputFields = [
     name: 'address',
     placeholder: 'Địa chỉ',
     autoCapitalize: 'words',
-    validateType: 'address',
     required: true,
+    validateType: 'text',
     validate: value => {
       if (!value || value.trim().length < 5) {
         return 'Địa chỉ phải có ít nhất 5 ký tự';
@@ -66,8 +65,8 @@ const inputFields = [
     placeholder: 'Số CCCD',
     keyboardType: 'number-pad',
     maxLength: 12,
-    validateType: 'cccd',
     required: true,
+    validateType: 'cccd',
     validate: value => {
       if (!value || value.length !== 12 || isNaN(value)) {
         return 'Số CCCD phải có đúng 12 số';
@@ -80,8 +79,8 @@ const inputFields = [
     placeholder: 'Số điện thoại',
     keyboardType: 'phone-pad',
     maxLength: 10,
-    validateType: 'phone',
     required: true,
+    validateType: 'phone',
     validate: value => {
       const phoneRegex = /^[0-9]{10}$/;
       if (!phoneRegex.test(value)) {
@@ -95,8 +94,8 @@ const inputFields = [
     placeholder: 'Năm sinh (YYYY)',
     keyboardType: 'number-pad',
     maxLength: 4,
-    validateType: 'yearOfBirth',
     required: true,
+    validateType: 'yearOfBirth',
     validate: value => {
       const year = Number(value);
       const currentYear = new Date().getFullYear();
@@ -110,8 +109,8 @@ const inputFields = [
     name: 'password',
     placeholder: 'Mật khẩu',
     secureTextEntry: true,
-    validateType: 'password',
     required: true,
+    validateType: 'password',
     validate: value => {
       if (!value || value.length < MIN_PASSWORD_LENGTH) {
         return `Mật khẩu phải có ít nhất ${MIN_PASSWORD_LENGTH} ký tự`;
@@ -123,8 +122,8 @@ const inputFields = [
     name: 'confirmPassword',
     placeholder: 'Nhập lại mật khẩu',
     secureTextEntry: true,
-    validateType: 'confirmPassword',
     required: true,
+    validateType: 'confirmPassword',
     validate: (value, formValues) => {
       if (value !== formValues.password) {
         return 'Mật khẩu nhập lại không khớp';
@@ -136,15 +135,18 @@ const inputFields = [
 
 const RegisterScreen = ({navigation}) => {
   const [isLoading, setIsLoading] = useState(false);
+
+  // ✅ Tạo defaultValues
   const defaultValues = inputFields.reduce(
-    (acc, field) => ({
-      ...acc,
-      [field.name]: '',
-    }),
+    (acc, field) => ({...acc, [field.name]: ''}),
     {},
   );
 
+  // ✅ Theo dõi dữ liệu từ HookForm
+  const [formData, setFormData] = useState(defaultValues);
+
   const handleRegister = async data => {
+    console.log('handleRegister chạy với:', data);
     setIsLoading(true);
     try {
       const registrationData = {
@@ -157,28 +159,25 @@ const RegisterScreen = ({navigation}) => {
         address: data.address,
       };
 
-      console.log('🔔 Bắt đầu đăng ký:', registrationData);
-
       const result = await register(registrationData);
+
       if (result.success) {
-        Alert.alert(
-          'Thành công',
-          'Đăng ký thành công! Vui lòng xác minh OTP.',
-          [
-            {
-              text: 'OK',
-              onPress: () =>
-                navigation.navigate('OtpVerification', {
-                  userId: result.userId,
-                  verifyType: result.type,
-                  cccd: data.cccd,
-                  phone: data.phone,
-                }),
-            },
-          ],
-        );
+        showMessage({
+          message: 'Thành công',
+          description: 'Đăng ký thành công! Vui lòng xác minh OTP.',
+          type: 'success',
+        });
+
+        navigation.navigate('OtpVerification', {
+          userId: result.userId,
+          verifyType: result.type,
+          cccd: data.cccd,
+          phone: data.phone,
+          otp: result.otp,
+        });
       }
     } catch (error) {
+      
       let errorMessage = 'Có lỗi xảy ra khi đăng ký. Vui lòng thử lại.';
       if (error.response) {
         switch (error.response.status) {
@@ -189,12 +188,12 @@ const RegisterScreen = ({navigation}) => {
           case 409:
             errorMessage =
               error.response.data?.message ||
-              'Tài khoản đã tồn tại hoặc số CCCD/số điện thoại đã được sử dụng.';
+              'Tài khoản đã tồn tại hoặc CCCD/số điện thoại đã được sử dụng.';
             break;
           case 429:
             const retryAfter = error.response.headers['retry-after'];
             errorMessage = retryAfter
-              ? `Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ${retryAfter} giây.`
+              ? `Bạn đã gửi quá nhiều yêu cầu. Thử lại sau ${retryAfter} giây.`
               : 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau vài phút.';
             break;
           case 500:
@@ -204,42 +203,44 @@ const RegisterScreen = ({navigation}) => {
             errorMessage = error.response.data?.message || errorMessage;
         }
       } else if (error.request) {
-        errorMessage =
-          'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.';
+        errorMessage = 'Không thể kết nối đến máy chủ. Kiểm tra mạng.';
       }
-      Alert.alert('Lỗi', errorMessage);
+
+      showMessage({
+        message: 'Lỗi',
+        description: errorMessage,
+        type: 'danger',
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.wrapper}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar
-        translucent
-        backgroundColor="transparent"
-        barStyle="light-content"
-      />
+    <KeyboardAvoidingView style={styles.wrapper}>
+      <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
+
+      {/* Background */}
       <Image source={Images.common.group3} style={styles.backgroundImage1} />
       <Image source={Images.common.group2} style={styles.backgroundImage2} />
-      <ScrollView
-        contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled">
+
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.logoContainer}>
           <Image source={Images.common.logo_login} style={styles.logo} />
         </View>
+
         <HookForm
-          fields={inputFields.map(field => ({
-            ...field,
-            type: field.validateType,
-          }))}
-          onSubmit={handleRegister}
-          submitButtonText="Đăng ký"
+          fields={inputFields.map(field => ({...field, type: field.validateType}))}
           defaultValues={defaultValues}
+          onChangeForm={setFormData}
         />
-        {isLoading && <ActivityIndicator size="large" color={Colors.primary} />}
+
+        <Button.main
+          title="Đăng ký"
+          onPress={() => handleRegister(formData)}
+          disabled={isLoading}
+        />
+
         <View style={styles.registerContainer}>
           <Text style={styles.switchText}>Đã có tài khoản? </Text>
           <Button.text
@@ -250,15 +251,14 @@ const RegisterScreen = ({navigation}) => {
           />
         </View>
       </ScrollView>
+
+      {isLoading && <LoadingOverlay />}
     </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
-  wrapper: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
+  wrapper: {flex: 1, backgroundColor: '#fff'},
   backgroundImage1: {
     position: 'absolute',
     top: 0,
@@ -279,14 +279,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  logoContainer: {
-    marginBottom: 20,
-  },
-  logo: {
-    width: 100,
-    height: 100,
-    resizeMode: 'contain',
-  },
+  logoContainer: {marginBottom: 20},
+  logo: {width: 100, height: 100, resizeMode: 'contain'},
   registerContainer: {
     flexDirection: 'row',
     alignItems: 'center',

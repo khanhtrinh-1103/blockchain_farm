@@ -26,7 +26,7 @@ import {
   getPickProcess,
   getPickProcessList,
   createPickProcess,
-} from '../../../utils/apiFarm';
+} from '../../../api/apiFarm';
 import {Colors} from '../../../constants/themes';
 
 const Agricultural = ({navigation}) => {

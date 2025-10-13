@@ -22,7 +22,6 @@ const ChatBotModal = () => {
   } = useChatBot();
 
   const handleClearChat = () => {
-    // Có thể show Alert.confirm nếu muốn
     clearMessages();
   };
 

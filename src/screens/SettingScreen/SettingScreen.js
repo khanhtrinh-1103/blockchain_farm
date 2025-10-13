@@ -13,7 +13,8 @@ import {
   ScrollView,
 } from 'react-native';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
-import { getRefreshToken, getToken, getUserProfile, logout } from '../../utils/auth';
+import { getRefreshToken, getToken, getUserProfile, } from '../../api/userApi';
+import { logout } from '../../api/auth';
 import { getCurrentAccount, getSavedAccounts } from '../../utils/accountStorage';
 import AccountSwitcherModal from '../../components/ui/AccountSwitcherModal';
 import Images from '../../assets/images/Images';

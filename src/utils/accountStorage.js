@@ -1,36 +1,36 @@
 // utils/accountStorage.js
-import { MMKV } from 'react-native-mmkv';
 
-const storage = new MMKV();
+import { storage } from "./storage";
 
 const SAVED_ACCOUNTS_KEY = 'SAVED_ACCOUNTS';
 
 // Lưu tài khoản mới
+let cachedAccounts = null;
+
+export const getSavedAccounts = () => {
+  try {
+    if (cachedAccounts) return cachedAccounts; // dùng cache
+    const accounts = storage.getString(SAVED_ACCOUNTS_KEY);
+    cachedAccounts = accounts ? JSON.parse(accounts) : [];
+    return cachedAccounts;
+  } catch (error) {
+    console.error('Error getting saved accounts:', error);
+    return [];
+  }
+};
+
+// Khi có thay đổi → cập nhật cache luôn
 export const saveAccount = (accountData) => {
   try {
-    const { userId, phone, email, refreshToken, userName, avatar } = accountData;
-
     const savedAccounts = getSavedAccounts();
-
-    const newAccount = {
-      userId: userId.toString(),
-      phone: phone || null,
-      email: email || null,
-      refreshToken,
-      userName: userName || phone || email || 'Người dùng',
-      avatar: avatar || null,
-      lastLogin: new Date().toISOString(),
-    };
-
-    const existingIndex = savedAccounts.findIndex(acc => acc.userId === newAccount.userId);
-
-    if (existingIndex !== -1) {
-      savedAccounts[existingIndex] = newAccount;
-    } else {
-      savedAccounts.push(newAccount);
-    }
+    const existingIndex = savedAccounts.findIndex(
+      acc => acc.userId === accountData.userId.toString()
+    );
+    if (existingIndex !== -1) savedAccounts[existingIndex] = accountData;
+    else savedAccounts.push(accountData);
 
     storage.set(SAVED_ACCOUNTS_KEY, JSON.stringify(savedAccounts));
+    cachedAccounts = savedAccounts; // ✅ cập nhật cache
 
     return true;
   } catch (error) {
@@ -39,16 +39,16 @@ export const saveAccount = (accountData) => {
   }
 };
 
-// Lấy danh sách tài khoản đã lưu
-export const getSavedAccounts = () => {
+export const isAccountSaved = (userId) => {
   try {
-    const accounts = storage.getString(SAVED_ACCOUNTS_KEY);
-    return accounts ? JSON.parse(accounts) : [];
+    const savedAccounts = getSavedAccounts();
+    return savedAccounts.some(acc => acc.userId === userId?.toString());
   } catch (error) {
-    console.error('Error getting saved accounts:', error);
-    return [];
+    console.error('Error checking saved account:', error);
+    return false;
   }
 };
+
 
 // Xóa tài khoản
 export const removeAccount = (userId) => {
@@ -68,7 +68,7 @@ export const updateAccountInfo = (userId, updates) => {
   try {
     const savedAccounts = getSavedAccounts();
     const accountIndex = savedAccounts.findIndex(acc => acc.userId === userId);
-    
+
     if (accountIndex !== -1) {
       savedAccounts[accountIndex] = {
         ...savedAccounts[accountIndex],
@@ -89,8 +89,8 @@ export const updateAccountInfo = (userId, updates) => {
 export const getCurrentAccount = () => {
   try {
     const currentUserId = storage.getString('userId');
-    if (!currentUserId) return null;
-    
+    if (!currentUserId) {return null;}
+
     const savedAccounts = getSavedAccounts();
     return savedAccounts.find(acc => acc.userId === currentUserId) || null;
   } catch (error) {
@@ -107,14 +107,12 @@ export const switchToAccount = (account) => {
       return false;
     }
 
-    // Đặt lại toàn bộ storage với thông tin tài khoản mới
     storage.set('userId', account.userId.toString());
-    storage.set('userToken', account.refreshToken || ''); // Giả sử refreshToken có thể dùng làm userToken tạm thời
+    storage.set('userToken', account.refreshToken || '');
     storage.set('refreshToken', account.refreshToken || '');
     const isEmail = !!account.email;
     storage.set(isEmail ? 'email' : 'phone', isEmail ? account.email : account.phone || '');
 
-    // Xóa các giá trị không liên quan để tránh xung đột
     ['email', 'phone'].forEach(key => {
       if (!(isEmail ? key === 'email' : key === 'phone')) {
         storage.delete(key);

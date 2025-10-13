@@ -13,7 +13,7 @@ import {MMKV} from 'react-native-mmkv';
 import Button from '../../components/ui/ButtonComponent'; // Điều chỉnh đường dẫn
 import {Colors, FontSizes, FontWeights, Shadows} from '../../constants/themes'; // Điều chỉnh đường dẫn
 import Images from '../../assets/images/Images';
-import {isUserLoggedIn} from '../../utils/auth'; // Điều chỉnh đường dẫn
+import {isUserLoggedIn} from '../../api/auth'; // Điều chỉnh đường dẫn
 import LinearGradient from 'react-native-linear-gradient';
 import MaskedView from '@react-native-masked-view/masked-view';
 

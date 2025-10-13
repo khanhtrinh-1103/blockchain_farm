@@ -16,7 +16,7 @@ import {useNavigation} from '@react-navigation/native';
 import {BleManager} from 'react-native-ble-plx';
 import Images from '../../assets/images/Images';
 import {RetryIcon} from '../../assets/icons/Icons';
-import deviceApi from '../../utils/deviceApi';
+import deviceApi from '../../api/deviceApi';
 import CommonHeader from '../../components/layout/header';
 import {Colors} from '../../constants/themes';
 

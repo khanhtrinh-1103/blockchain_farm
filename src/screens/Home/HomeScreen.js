@@ -15,7 +15,6 @@ import {
   MeterIcon,
 } from '../../assets/icons/Icons';
 import Images from '../../assets/images/Images';
-import { getRefreshToken, getToken, logout } from '../../utils/auth';
 import SmartHomeScreen from './HomeSmart';
 import { storage } from '../../utils/storage';
 import { ChatBotModal, FloatingChatButton } from '../../components/ChatBot';

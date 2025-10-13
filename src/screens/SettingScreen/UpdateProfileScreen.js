@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {useNavigation} from '@react-navigation/native';
-import {getUserProfile, updateUserProfile} from '../../utils/auth';
+import {getUserProfile, updateUserProfile} from '../../api/auth';
 import {GoBackIcon} from '../../assets/icons/Icons';
 import Images from '../../assets/images/Images';
 import Config from 'react-native-config';
@@ -175,6 +175,7 @@ const UpdateProfileScreen = () => {
             userId: result.data.userId || result.data._id,
             verifyType: 'verify-phone-again',
             phone: updateData.phone,
+            otp: result.data.otp,
             onSuccess: async () => {
               const updateResult = await updateUserProfile({
                 ...updateData,

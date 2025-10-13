@@ -4,7 +4,6 @@ import {
   TextInput,
   TouchableOpacity,
   Text,
-  Alert,
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
@@ -14,30 +13,36 @@ import {
   StatusBar,
 } from 'react-native';
 import Svg, {Circle} from 'react-native-svg';
-import {verifyOtp, resendOtp, stopUpdatePassword} from '../../utils/auth';
+import {verifyOtp, resendOtp, stopUpdatePassword} from '../../api/otpApi';
 import Images from '../../assets/images/Images';
+import {showMessage} from 'react-native-flash-message';
 
 const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
 
 const OtpVerificationScreen = ({route, navigation}) => {
-  const {userId, verifyType, email, phone} = route.params;
+  const {userId, verifyType, email, phone, otp: initialOtp} = route.params;
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isVerifying, setIsVerifying] = useState(false);
   const [resendCount, setResendCount] = useState(0);
   const [timer, setTimer] = useState(30);
 
-  // Effect để quản lý timer
+  useEffect(() => {
+    if (initialOtp) {
+      const otpDigits = initialOtp.split('');
+      setOtp(otpDigits);
+    }
+  }, [initialOtp]);
+
   useEffect(() => {
     let interval;
     if (timer > 0) {
       interval = setInterval(() => setTimer(t => t - 1), 1000);
     } else if (timer === 0 && resendCount >= 3) {
-      setResendCount(0); // Reset count sau khi timer kết thúc
+      setResendCount(0);
     }
     return () => clearInterval(interval);
   }, [timer, resendCount]);
 
-  // Xử lý thay đổi OTP
   const handleOtpChange = (index, value) => {
     if (value.length <= 1 && /^\d*$/.test(value)) {
       const newOtp = [...otp];
@@ -46,15 +51,24 @@ const OtpVerificationScreen = ({route, navigation}) => {
     }
   };
 
-  // Xử lý xác thực OTP
+  // ✅ Xác thực OTP
   const handleVerifyOtp = useCallback(async () => {
     const otpString = otp.join('');
     if (!otpString || otpString.length !== 6 || isNaN(otpString)) {
-      Alert.alert('Lỗi', 'Vui lòng nhập mã OTP gồm 6 số!');
+      showMessage({
+        message: 'Lỗi nhập OTP',
+        description: 'Vui lòng nhập mã OTP gồm 6 số!',
+        type: 'danger',
+      });
       return;
     }
+
     if (!userId) {
-      Alert.alert('Lỗi', 'Không tìm thấy userId. Vui lòng đăng ký lại.');
+      showMessage({
+        message: 'Không tìm thấy người dùng',
+        description: 'Vui lòng đăng ký lại để nhận mã OTP.',
+        type: 'danger',
+      });
       navigation.navigate('Register');
       return;
     }
@@ -64,66 +78,89 @@ const OtpVerificationScreen = ({route, navigation}) => {
       const result = await verifyOtp(userId, otpString, verifyType);
       if (result.success) {
         if (verifyType === 'forgot-password') {
-          // Chuyển sang ResetPasswordScreen nếu là quên mật khẩu
-          navigation.navigate('ResetPasswordScreen', {userId, verifyType});
+          navigation.replace('ResetPasswordScreen', {userId, verifyType});
+          showMessage({
+            message: 'Xác thực thành công',
+            description: 'Vui lòng đặt lại mật khẩu mới.',
+            type: 'success',
+          });
         } else if (verifyType === 'verify-phone-again') {
-          // Gọi hàm onSuccess để gửi lại dữ liệu cho backend và quay lại AccountSettings
           if (route.params?.onSuccess) {
             await route.params.onSuccess();
-            navigation.goBack(); // Quay lại AccountSettingsScreen
+            navigation.goBack();
           }
+          showMessage({
+            message: 'Thành công',
+            description: 'Số điện thoại của bạn đã được xác thực lại.',
+            type: 'success',
+          });
         } else {
-          // Xử lý cho các trường hợp khác (ví dụ: đăng ký)
-          Alert.alert('Thành công', 'Xác thực tài khoản thành công!', [
-            {text: 'OK', onPress: () => navigation.navigate('Login')},
-          ]);
+          showMessage({
+            message: 'Thành công',
+            description: 'Tài khoản của bạn đã được xác thực!',
+            type: 'success',
+          });
+          navigation.replace('Login');
         }
       }
     } catch (error) {
       console.error('🔔 Lỗi xác thực OTP:', error.message);
-      let errorMessage = error.message;
+      let errorMessage = 'Có lỗi xảy ra khi xác thực OTP. Vui lòng thử lại.';
       if (error.message === 'Mã OTP hoặc userId không đúng.') {
         errorMessage = 'Mã OTP không đúng. Vui lòng thử lại.';
       } else if (error.message === 'Vui lòng nhập lại OTP sau 60 giây.') {
-        errorMessage =
-          'Bạn đã nhập sai OTP quá 3 lần. Vui lòng thử lại sau 60 giây.';
+        errorMessage = 'Bạn đã nhập sai OTP quá 3 lần. Vui lòng thử lại sau 60 giây.';
         setTimer(60);
       } else if (
         error.message ===
         'Đã nhập sai OTP quá số lần cho phép. Vui lòng đăng ký lại.'
       ) {
-        errorMessage =
-          'Đã nhập sai OTP quá số lần cho phép. Vui lòng đăng ký lại.';
-        Alert.alert('Lỗi', errorMessage, [
-          {text: 'OK', onPress: () => navigation.navigate('Register')},
-        ]);
+        showMessage({
+          message: 'Lỗi xác thực',
+          description: 'Đã nhập sai OTP quá số lần cho phép. Vui lòng đăng ký lại.',
+          type: 'danger',
+        });
+        navigation.navigate('Register');
         return;
-      } else {
-        errorMessage = 'Có lỗi xảy ra khi xác thực OTP. Vui lòng thử lại.';
       }
-      Alert.alert('Lỗi', errorMessage);
+
+      showMessage({
+        message: 'Lỗi xác thực',
+        description: errorMessage,
+        type: 'danger',
+      });
     } finally {
       setIsVerifying(false);
     }
   }, [otp, userId, verifyType, navigation, route.params]);
-  // Xử lý gửi lại OTP
+
+  // ✅ Gửi lại OTP
   const handleResendOtp = useCallback(async () => {
     if (resendCount >= 3) {
       if (timer === 0) {
-        setTimer(60); // Đợi 60s sau 3 lần sai
+        setTimer(60);
       }
-      Alert.alert('Lỗi', 'Đã vượt quá số lần gửi lại OTP. Vui lòng đợi.');
+      showMessage({
+        message: 'Đã vượt quá số lần gửi lại OTP',
+        description: 'Vui lòng đợi thêm trước khi thử lại.',
+        type: 'danger',
+      });
       return;
     }
     if (timer > 0) {
-      Alert.alert('Lỗi', `Vui lòng đợi ${timer} giây để gửi lại OTP.`);
+      showMessage({
+        message: 'Không thể gửi ngay',
+        description: `Vui lòng đợi ${timer} giây để gửi lại OTP.`,
+        type: 'warning',
+      });
       return;
     }
     if (!userId || !verifyType) {
-      Alert.alert(
-        'Lỗi',
-        'Không tìm thấy userId hoặc loại xác thực. Vui lòng đăng ký lại.',
-      );
+      showMessage({
+        message: 'Không tìm thấy thông tin xác thực',
+        description: 'Vui lòng đăng ký lại để nhận mã OTP.',
+        type: 'danger',
+      });
       navigation.navigate('Register');
       return;
     }
@@ -132,34 +169,36 @@ const OtpVerificationScreen = ({route, navigation}) => {
       const result = await resendOtp(userId, verifyType, email || phone);
       if (result.success) {
         setResendCount(resendCount + 1);
-        setTimer(60); // Đặt timer 60s sau khi gửi lại
-        Alert.alert(
-          'Thành công',
-          `Mã OTP mới đã được gửi đến ${email || phone}.`,
-        );
+        setTimer(60);
+        showMessage({
+          message: 'Đã gửi lại OTP',
+          description: `Mã OTP mới đã được gửi đến ${email || phone}.`,
+          type: 'success',
+        });
       }
     } catch (error) {
-      console.error('🔔 Lỗi gửi lại OTP:', error.message);
-      if (
-        error.message ===
-        'Đã vượt quá số lần gửi lại OTP. Vui lòng đăng ký lại.'
-      ) {
-        Alert.alert('Lỗi', error.message, [
-          {text: 'OK', onPress: () => navigation.navigate('Register')},
-        ]);
-      } else {
-        Alert.alert(
-          'Lỗi',
-          error.message || 'Có lỗi xảy ra khi gửi lại OTP. Vui lòng thử lại.',
-        );
-      }
+      console.error(' Lỗi gửi lại OTP:', error.message);
+      const message =
+        error.message === 'Đã vượt quá số lần gửi lại OTP. Vui lòng đăng ký lại.'
+          ? 'Đã vượt quá số lần gửi lại OTP. Vui lòng đăng ký lại.'
+          : 'Có lỗi xảy ra khi gửi lại OTP. Vui lòng thử lại.';
+      showMessage({
+        message: 'Lỗi gửi OTP',
+        description: message,
+        type: 'danger',
+      });
+      if (message.includes('đăng ký lại')) navigation.navigate('Register');
     }
   }, [resendCount, timer, userId, verifyType, email, phone, navigation]);
 
-  // Xử lý hủy
+  // ✅ Hủy xác minh
   const handleCancel = useCallback(async () => {
     if (!userId || !verifyType) {
-      Alert.alert('Lỗi', 'Không tìm thấy userId hoặc loại xác thực.');
+      showMessage({
+        message: 'Thiếu thông tin xác thực',
+        description: 'Không tìm thấy userId hoặc verifyType.',
+        type: 'danger',
+      });
       navigation.navigate('Register');
       return;
     }
@@ -167,72 +206,53 @@ const OtpVerificationScreen = ({route, navigation}) => {
     try {
       const result = await stopUpdatePassword(userId, verifyType);
       if (result.success) {
-        Alert.alert('Thành công', 'Đã hủy xác minh tài khoản.', [
-          {text: 'OK', onPress: () => navigation.navigate('Register')},
-        ]);
+        showMessage({
+          message: 'Đã hủy xác minh',
+          description: 'Tài khoản của bạn đã được hủy xác minh thành công.',
+          type: 'info',
+        });
+        navigation.navigate('Register');
       }
     } catch (error) {
-      console.error('🔔 Lỗi hủy xác minh:', error.message);
+      console.error(' Lỗi hủy xác minh:', error.message);
       const errorMessage =
         error.message ===
         'Người dùng không tồn tại hoặc tài khoản đã được xác minh.'
           ? 'Người dùng không tồn tại hoặc tài khoản đã được xác minh.'
           : 'Có lỗi xảy ra khi hủy xác minh. Vui lòng thử lại.';
-      Alert.alert('Lỗi', errorMessage);
+      showMessage({
+        message: 'Lỗi hủy xác minh',
+        description: errorMessage,
+        type: 'danger',
+      });
       navigation.navigate('Register');
     }
   }, [userId, verifyType, navigation]);
 
-  // Tính toán progress cho circle timer
+  // Circle progress
   const progress = (60 - timer) / 60;
-  const circumference = 2 * Math.PI * 45; // radius = 45
+  const circumference = 2 * Math.PI * 45;
   const strokeDashoffset = circumference - progress * circumference;
 
   return (
     <KeyboardAvoidingView
       style={styles.wrapper}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar
-        translucent
-        backgroundColor="transparent"
-        barStyle="light-content"
-      />
-      <Image
-        source={Images.common.group3}
-        style={styles.backgroundImage1}
-        resizeMode="cover"
-      />
-      <Image
-        source={Images.common.group2}
-        style={styles.backgroundImage2}
-        resizeMode="cover"
-      />
+      <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
+      <Image source={Images.common.group3} style={styles.backgroundImage1} resizeMode="cover" />
+      <Image source={Images.common.group2} style={styles.backgroundImage2} resizeMode="cover" />
 
-      <ScrollView
-        contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled">
-        {/* Header với nút back */}
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}>
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
             <Text style={styles.backButtonText}>← Enter the OTP code</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Timer Circle */}
+        {/* Circle */}
         <View style={styles.timerContainer}>
           <Svg width="120" height="120" style={styles.timerSvg}>
-            {/* Background circle */}
-            <Circle
-              cx="60"
-              cy="60"
-              r="45"
-              stroke="#E0E0E0"
-              strokeWidth="8"
-              fill="transparent"
-            />
-            {/* Progress circle */}
+            <Circle cx="60" cy="60" r="45" stroke="#E0E0E0" strokeWidth="8" fill="transparent" />
             <Circle
               cx="60"
               cy="60"
@@ -251,48 +271,39 @@ const OtpVerificationScreen = ({route, navigation}) => {
           </View>
         </View>
 
-        {/* Description */}
-        <Text style={styles.description}>
-          Code sẽ được gửi đến {email || phone}
-        </Text>
+        <Text style={styles.description}>Code sẽ được gửi đến {email || phone}</Text>
 
-        {/* OTP Input */}
+        {initialOtp && (
+          <Text style={{fontSize: 18, color: 'green', textAlign: 'center', marginVertical: 12}}>
+            Mã OTP: {initialOtp}
+          </Text>
+        )}
+
+        {/* OTP Inputs */}
         <View style={styles.otpContainer}>
           {otp.map((digit, index) => (
             <View key={index} style={styles.inputContainer}>
               <TextInput
-                style={[
-                  styles.input,
-                  digit !== '' && styles.inputFilled,
-                  index === 0 && styles.inputError,
-                ]}
+                style={[styles.input, digit !== '' && styles.inputFilled]}
                 value={digit}
                 onChangeText={value => handleOtpChange(index, value)}
                 keyboardType="numeric"
                 maxLength={1}
                 textAlign="center"
-                autoCapitalize="none"
                 editable={!isVerifying}
               />
-              {/* {index === 0 && <Text style={styles.errorNumber}>5</Text>} */}
             </View>
           ))}
         </View>
 
-        {/* Resend Button */}
+        {/* Buttons */}
         <TouchableOpacity
-          style={[
-            styles.resendButton,
-            (resendCount >= 3 || timer > 0) && styles.buttonDisabled,
-          ]}
+          style={[styles.resendButton, (resendCount >= 3 || timer > 0) && styles.buttonDisabled]}
           onPress={handleResendOtp}
           disabled={resendCount >= 3 || timer > 0}>
-          <Text style={styles.resendButtonText}>
-            {timer > 0 ? 'RESEND' : resendCount >= 3 ? 'Đã hết lượt' : 'RESEND'}
-          </Text>
+          <Text style={styles.resendButtonText}>RESEND</Text>
         </TouchableOpacity>
 
-        {/* Action Buttons */}
         <View style={styles.actionButtons}>
           <TouchableOpacity
             style={[styles.verifyButton, isVerifying && styles.buttonDisabled]}
@@ -308,7 +319,6 @@ const OtpVerificationScreen = ({route, navigation}) => {
           </TouchableOpacity>
         </View>
 
-        {/* Footer */}
         <Text style={styles.footer}>Blockchain Farm @2023 by EG Group</Text>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -374,7 +384,7 @@ const styles = StyleSheet.create({
     color: '#2196F3',
   },
   description: {
-    fontSize: 14,
+    fontSize: 20,
     color: '#666',
     textAlign: 'center',
     marginBottom: 30,

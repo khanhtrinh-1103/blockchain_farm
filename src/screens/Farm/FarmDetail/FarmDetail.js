@@ -9,7 +9,7 @@ import {
   ImageBackground,
   SafeAreaView,
 } from 'react-native';
-import { getFarmById } from '../../../utils/apiFarm';
+import { getFarmById } from '../../../api/apiFarm';
 import { useRoute } from '@react-navigation/native';
 import Images from '../../../assets/images/Images';
 import styles from './Style';

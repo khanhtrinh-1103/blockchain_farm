@@ -7,18 +7,18 @@ import {
   Image,
   Dimensions,
   Alert,
-  TouchableOpacity,
   Text,
-  ActivityIndicator,
   StatusBar,
 } from 'react-native';
 import HookForm from '../../components/ui/hookform';
-import {login, getUserProfile} from '../../utils/auth';
-import {saveAccount} from '../../utils/accountStorage';
+import {login, getUserProfile} from '../../api/auth';
+import {isAccountSaved, saveAccount} from '../../utils/accountStorage';
 import Images from '../../assets/images/Images';
 import Button from '../../components/ui/ButtonComponent';
 import {Colors, FontWeights} from '../../constants/themes';
-import { storage } from '../../utils/storage';
+import {storage} from '../../utils/storage';
+import LoadingOverlay from '../../components/ui/LoadingOverlay';
+import {showMessage} from 'react-native-flash-message';
 
 const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
 
@@ -57,6 +57,7 @@ const inputFields = [
 
 const LoginScreen = ({navigation}) => {
   const [isLoading, setIsLoading] = useState(false);
+
   const defaultValues = inputFields.reduce(
     (acc, field) => ({
       ...acc,
@@ -64,42 +65,57 @@ const LoginScreen = ({navigation}) => {
     }),
     {},
   );
+  const [formData, setFormData] = useState(defaultValues);
 
   const handleSaveAccount = async (loginData, userProfile) => {
-    return new Promise((resolve) => {
-      Alert.alert(
-        'Lưu tài khoản',
-        'Bạn có muốn lưu tài khoản này để đăng nhập nhanh lần sau không?',
-        [
-          {
-            text: 'Không',
-            style: 'cancel',
-            onPress: () => resolve(false),
-          },
-          {
-            text: 'Lưu',
-            onPress: () => {
-              const accountData = {
-                userId: loginData.id,
-                phone: loginData.phone || null,
-                email: loginData.email || null,
-                refreshToken: loginData.refreshToken,
-                userName: userProfile?.userName || loginData.phone || loginData.email,
-                avatar: userProfile?.avatar || null,
-              };
-              
-              const saved = saveAccount(accountData);
-              if (saved) {
-              } else {
-                Alert.alert('Lỗi', 'Không thể lưu tài khoản. Vui lòng thử lại.');
-              }
-              resolve(saved);
+    try {
+      const alreadySaved = isAccountSaved(loginData.id);
+      if (alreadySaved) return true;
+
+      return new Promise(resolve => {
+        Alert.alert(
+          'Lưu tài khoản',
+          'Bạn có muốn lưu tài khoản này để đăng nhập nhanh lần sau không?',
+          [
+            {
+              text: 'Không',
+              style: 'cancel',
+              onPress: () => resolve(false),
             },
-          },
-        ],
-        {cancelable: false}
-      );
-    });
+            {
+              text: 'Lưu',
+              onPress: () => {
+                const accountData = {
+                  userId: loginData.id,
+                  phone: loginData.phone || null,
+                  email: loginData.email || null,
+                  refreshToken: loginData.refreshToken,
+                  userName:
+                    userProfile?.userName ||
+                    loginData.phone ||
+                    loginData.email,
+                  avatar: userProfile?.avatar || null,
+                };
+
+                const saved = saveAccount(accountData);
+                if (!saved) {
+                  showMessage({
+                    message: 'Lỗi',
+                    description: 'Không thể lưu tài khoản. Vui lòng thử lại.',
+                    type: 'danger',
+                  });
+                }
+                resolve(saved);
+              },
+            },
+          ],
+          {cancelable: false},
+        );
+      });
+    } catch (err) {
+      console.log('Lỗi handleSaveAccount:', err);
+      return false;
+    }
   };
 
   const handleLogin = async data => {
@@ -108,30 +124,32 @@ const LoginScreen = ({navigation}) => {
       const loginResult = await login(data.emailOrPhone, data.password);
       if (loginResult.success) {
         try {
-          // Lấy thông tin profile của user
           const profileResult = await getUserProfile();
           let userProfile = null;
           if (profileResult.success) {
             userProfile = profileResult.data;
           }
 
-          // Tạo loginData để lưu
           const isEmail = data.emailOrPhone.includes('@');
           const loginData = {
             id: loginResult.id || storage.getString('userId'),
-            refreshToken: loginResult.refreshToken || storage.getString('refreshToken'),
+            refreshToken:
+              loginResult.refreshToken || storage.getString('refreshToken'),
             [isEmail ? 'email' : 'phone']: data.emailOrPhone,
           };
 
-          // Hỏi người dùng có muốn lưu tài khoản không
           await handleSaveAccount(loginData, userProfile);
         } catch (profileError) {
           console.log('Không thể lấy thông tin profile:', profileError);
         }
 
-        Alert.alert('Thành công', 'Đăng nhập thành công!', [
-          {text: 'OK', onPress: () => navigation.navigate('MainTab')},
-        ]);
+        showMessage({
+          message: 'Thành công',
+          description:'Đăng nhập thành công!',
+          type: 'success',
+        });
+
+        navigation.replace('MainTab');
       }
     } catch (error) {
       let errorMessage = 'Có lỗi xảy ra khi đăng nhập. Vui lòng thử lại.';
@@ -165,7 +183,12 @@ const LoginScreen = ({navigation}) => {
         errorMessage =
           'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.';
       }
-      Alert.alert('Lỗi', errorMessage);
+
+      showMessage({
+        message:'Lỗi',
+        description: errorMessage,
+        type: 'danger',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -194,21 +217,29 @@ const LoginScreen = ({navigation}) => {
         <View style={styles.logoContainer}>
           <Image source={Images.common.logo_login} style={styles.logo} />
         </View>
+
         <HookForm
           fields={inputFields.map(field => ({
             ...field,
             type: field.validateType,
           }))}
-          onSubmit={handleLogin}
-          submitButtonText="Đăng nhập"
-          defaultValues={defaultValues}
+          onChangeForm={setFormData}
         />
-        {isLoading && <ActivityIndicator size="large" color={Colors.primary} />}
-        <TouchableOpacity
-          onPress={() => navigation.navigate('ForgotPasswordScreen')}
-          disabled={isLoading}>
-          <Text style={styles.forgotPasswordText}>Quên mật khẩu</Text>
-        </TouchableOpacity>
+
+        <View style={{alignItems: 'flex-end', marginBottom: 20}}>
+          <Button.text
+            title="Quên mật khẩu?"
+            onPress={() => navigation.navigate('ForgotPassword')}
+            textStyle={styles.forgotPasswordText}
+          />
+        </View>
+        <View style={{alignItems: 'center'}}>
+          <Button.main
+            title="Đăng nhập"
+            onPress={() => handleLogin(formData)}
+            disabled={isLoading}
+          />
+        </View>
         <View style={styles.registerContainer}>
           <Text style={styles.switchText}>Chưa có tài khoản? </Text>
           <Button.text
@@ -222,9 +253,12 @@ const LoginScreen = ({navigation}) => {
           BLOCKCHAIN FARM @2025, by PIONE GROUP
         </Text>
       </ScrollView>
+
+      {isLoading && <LoadingOverlay />}
     </KeyboardAvoidingView>
   );
 };
+
 
 const styles = StyleSheet.create({
   backgroundImage1: {
@@ -249,11 +283,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: 24,
     justifyContent: 'center',
-    alignItems: 'center',
   },
   logoContainer: {
     marginBottom: 120,
     justifyContent: 'center',
+    alignItems: 'center',
   },
   logo: {
     width: 100,
@@ -263,7 +297,7 @@ const styles = StyleSheet.create({
   forgotPasswordText: {
     color: '#FF5722',
     fontSize: 16,
-    textAlign: 'right',
+    textAlign: 'left',
     width: '100%',
     marginBottom: 10,
   },
@@ -289,24 +323,6 @@ const styles = StyleSheet.create({
     fontWeight: FontWeights.bold,
     textAlign: 'center',
     marginTop: 80,
-  },
-  loginButton: {
-    backgroundColor: Colors.primary,
-    borderRadius: 40,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 8,
-    width: '50%',
-    shadowColor: '#FF5722',
-    shadowOffset: {width: 0, height: 4},
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    elevation: 4,
-  },
-  loginButtonText: {
-    color: '#fff',
-    fontSize: 17,
-    fontWeight: '600',
   },
 });
 

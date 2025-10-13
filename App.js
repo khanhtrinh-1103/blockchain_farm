@@ -8,12 +8,14 @@ import { ChatBotProvider } from './src/components/ChatBot/ChatBotContext';
 import { AppKit } from '@reown/appkit-ethers-react-native';
 
 import './src/Metamask/appKit';
+import FlashMessage from 'react-native-flash-message';
 
 export default function App() {
   return (
     <SafeAreaProvider>
       <NavigationContainer>
         <ChatBotProvider>
+          <FlashMessage position="top" />
           <MainNavigator />
           <AppKit/>
         </ChatBotProvider>

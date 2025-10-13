@@ -2,20 +2,20 @@ import React from 'react';
 import { TouchableOpacity, Text, View, StyleSheet } from 'react-native';
 import { Colors, FontSizes, FontWeights } from '../../constants/themes'; // Kiểm tra đường dẫn
 // --- Button có nền + text ---
-const ButtonMain = ({ 
-  title, 
+const ButtonMain = ({
+  title,
   onPress,
-  icon, 
-  iconPosition = 'left', 
-  style, 
-  textStyle, 
-  disabled, 
-  children 
+  icon,
+  iconPosition = 'left',
+  style,
+  textStyle,
+  disabled,
+  children,
 }) => {
   return (
-    <TouchableOpacity 
+    <TouchableOpacity
       style={[styles.mainButton, style, disabled && styles.disabled]} 
-      onPress={onPress} 
+      onPress={onPress}
       disabled={disabled}
     >
       <View style={styles.mainContent}>
@@ -70,10 +70,10 @@ const ButtonIcon = ({
 // --- Styles ---
 const styles = StyleSheet.create({
   mainButton: {
-    backgroundColor: '#fff',
-    paddingVertical: 10,
-    paddingHorizontal: 24,
-    borderRadius: 8,
+    backgroundColor: Colors.primary,
+    paddingVertical: 15,
+    paddingHorizontal: 45,
+    borderRadius: 30,
     alignItems: 'center',
     marginBottom: 2,
   },

@@ -1,160 +1,164 @@
-import React, { useState } from 'react';
+import React, {useState, useCallback} from 'react';
 import {
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
   StyleSheet,
   SafeAreaView,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   Image,
   Dimensions,
+  Alert,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
-import { newPassword } from '../../utils/auth';
+import {useNavigation, useRoute} from '@react-navigation/native';
+import HookForm from '../../components/ui/hookform';
+import LoadingOverlay from '../../components/ui/LoadingOverlay';
+import Button from '../../components/ui/ButtonComponent';
 import Images from '../../assets/images/Images';
-import { Colors } from '../../constants/themes';
+import {Colors} from '../../constants/themes';
+import {newPassword} from '../../api/userApi';
+import {showMessage} from 'react-native-flash-message';
 
-const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
 
-const ResetPasswordScreen = ({ navigation, route }) => {
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+const ResetPasswordScreen = () => {
+  const navigation = useNavigation();
+  const route = useRoute();
+  const {userId, type} = route.params || {};
+
   const [isLoading, setIsLoading] = useState(false);
+  const [isValidForm, setIsValidForm] = useState(false);
+  const [formData, setFormData] = useState({});
 
-  const { userId, type } = route.params || {};
+  const fields = [
+    {
+      name: 'password',
+      placeholder: 'Nhập mật khẩu mới',
+      type: 'password',
+      required: true,
+    },
+    {
+      name: 'confirmPassword',
+      placeholder: 'Xác nhận mật khẩu mới',
+      type: 'password',
+      required: true,
+    },
+  ];
 
-  const validatePassword = (pass) => {
-    const minLength = 6;
-    return {
-      minLength: pass.length >= minLength,
-      isValid: pass.length >= minLength,
-    };
-  };
+  const handleSubmit = useCallback(async () => {
+    const {password, confirmPassword} = formData;
 
-  const passwordValidation = validatePassword(password);
-
-  const handleSubmit = async () => {
-    if (!password.trim()) {
-      Alert.alert('Lỗi', 'Vui lòng nhập mật khẩu mới');
+    if (!password || !confirmPassword) {
+      showMessage({
+        message: 'Lỗi',
+        description: 'Vui lòng nhập đầy đủ thông tin',
+        type: 'danger',
+      });
       return;
     }
-    if (!confirmPassword.trim()) {
-      Alert.alert('Lỗi', 'Vui lòng xác nhận mật khẩu');
-      return;
-    }
-    if (!passwordValidation.isValid) {
-      Alert.alert('Lỗi', 'Mật khẩu phải có ít nhất 6 ký tự');
+    if (password.length < 6) {
+      showMessage({
+        message: 'Lỗi',
+        description: 'Mật khẩu phải có ít nhất 6 ký tự',
+        type: 'danger',
+      });
       return;
     }
     if (password !== confirmPassword) {
-      Alert.alert('Lỗi', 'Mật khẩu xác nhận không khớp');
+      showMessage({
+        message: 'Lỗi',
+        description: 'Mật khẩu xác nhận không khớp',
+        type: 'danger',
+      });
       return;
     }
     if (!userId) {
-      Alert.alert('Lỗi', 'Không tìm thấy userId. Vui lòng thử lại.');
+      showMessage({
+        message: 'Lỗi',
+        description: 'Không tìm thấy userId. Vui lòng thử lại.',
+        type: 'danger',
+      });
       return;
     }
 
     setIsLoading(true);
     try {
-      const { success } = await newPassword(userId, password);
+      const {success} = await newPassword(userId, password);
       if (success) {
-        Alert.alert(
-          'Thành công',
-          'Mật khẩu đã được đặt lại thành công!',
-          [{ text: 'Đăng nhập ngay', onPress: () => navigation.navigate('Login') }]
-        );
+        showMessage({
+          message: 'Thành công',
+          description: 'Mật khẩu đã được đặt lại thành công!',
+          type: 'success',
+        });
+        navigation.navigate('Login');
       }
     } catch (error) {
-      Alert.alert('Lỗi', error.message || 'Có lỗi xảy ra. Vui lòng thử lại.');
+      showMessage({
+        message: 'Lỗi',
+        description: error.message || 'Có lỗi xảy ra. Vui lòng thử lại sau.',
+        type: 'danger',
+      });
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [formData, userId, navigation]);
 
   return (
     <SafeAreaView style={styles.wrapper}>
-      <Image source={Images.common.group1} style={styles.backgroundImage1} resizeMode="cover" />
-      <Image source={Images.common.group2} style={styles.backgroundImage2} resizeMode="cover" />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.keyboardAvoidingView}>
+      {/* Overlay loading */}
+      {isLoading && <LoadingOverlay />}
+
+      <Image
+        source={Images.common.group1}
+        style={styles.backgroundImage1}
+        resizeMode="cover"
+      />
+      <Image
+        source={Images.common.group2}
+        style={styles.backgroundImage2}
+        resizeMode="cover"
+      />
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.keyboardAvoidingView}>
         <ScrollView contentContainerStyle={styles.container}>
           <View style={styles.header}>
-            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-              <Text style={styles.backButtonText}>← Đặt lại mật khẩu</Text>
-            </TouchableOpacity>
-          </View>g
+            <Text style={styles.backButtonText}>← Đặt lại mật khẩu</Text>
+          </View>
 
           <View style={styles.content}>
             <View style={styles.iconContainer}>
-              <Image source={Images.common.logo_login} style={{ marginBottom: 70 }} />
+              <Image
+                source={Images.common.logo_login}
+                style={{marginBottom: 70}}
+              />
             </View>
 
             <Text style={styles.title}>Tạo mật khẩu mới</Text>
-            <Text style={styles.subtitle}>Nhập mật khẩu mới cho tài khoản của bạn</Text>
+            <Text style={styles.subtitle}>
+              Nhập mật khẩu mới cho tài khoản của bạn
+            </Text>
 
-            {/* Mật khẩu mới */}
-            <View style={styles.inputContainer}>
-              <View style={styles.inputWrapper}>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="Mật khẩu mới"
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                />
-                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                  <Icon name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#666" />
-                </TouchableOpacity>
-              </View>
-              {password.length > 0 && (
-                <Text style={styles.inputTypeIndicator}>
-                  {passwordValidation.minLength ? '✔️ Đủ 6 ký tự' : '❌ Ít nhất 6 ký tự'}
-                </Text>
-              )}
+            {/* Form nhập liệu */}
+            <HookForm
+              fields={fields}
+              defaultValues={{password: '', confirmPassword: ''}}
+              onChangeForm={setFormData}
+              onValidChange={setIsValidForm}
+            />
+
+            {/* Nút đặt lại */}
+            <View style={{alignItems: 'center'}}>
+              <Button.main
+                title={isLoading ? 'Đang xử lý...' : 'Đặt lại mật khẩu'}
+                onPress={handleSubmit}
+                disabled={!isValidForm || isLoading}
+                style={styles.submitButton}
+              />
             </View>
-
-            {/* Xác nhận mật khẩu */}
-            <View style={styles.inputContainer}>
-              <View style={styles.inputWrapper}>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="Xác nhận mật khẩu"
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  secureTextEntry={!showConfirmPassword}
-                  autoCapitalize="none"
-                />
-                <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-                  <Icon name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#666" />
-                </TouchableOpacity>
-              </View>
-              {confirmPassword.length > 0 && (
-                <Text style={styles.inputTypeIndicator}>
-                  {password === confirmPassword ? '✔️ Mật khẩu khớp' : '❌ Mật khẩu không khớp'}
-                </Text>
-              )}
-            </View>
-
-            {/* Nút gửi */}
-            <TouchableOpacity
-              style={[
-                styles.submitButton,
-                (isLoading || !passwordValidation.isValid || password !== confirmPassword) && styles.submitButtonDisabled,
-              ]}
-              onPress={handleSubmit}
-              disabled={isLoading || !passwordValidation.isValid || password !== confirmPassword}
-            >
-              <Text style={styles.submitButtonText}>{isLoading ? 'Đang xử lý...' : 'Đặt lại mật khẩu'}</Text>
-            </TouchableOpacity>
           </View>
-
           <Text style={styles.footer}>Blockchain Farm @2023 by DG Group</Text>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -165,7 +169,7 @@ const ResetPasswordScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
-    backgroundColor: '#E8F4F8',
+    backgroundColor: 'white',
   },
   backgroundImage1: {
     position: 'absolute',
@@ -191,10 +195,6 @@ const styles = StyleSheet.create({
   header: {
     marginTop: 20,
     marginBottom: 30,
-  },
-  backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   backButtonText: {
     fontSize: 16,
@@ -223,52 +223,8 @@ const styles = StyleSheet.create({
     marginBottom: 40,
     lineHeight: 24,
   },
-  inputContainer: {
-    marginBottom: 20,
-  },
-  inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    paddingHorizontal: 15,
-    paddingVertical: 15,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  textInput: {
-    flex: 1,
-    fontSize: 15,
-    color: '#333',
-  },
-  inputTypeIndicator: {
-    fontSize: 12,
-    color: Colors.primary,
-    marginTop: 8,
-    marginLeft: 15,
-    fontWeight: '500',
-  },
   submitButton: {
-    backgroundColor: Colors.primary,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-  },
-  submitButtonDisabled: {
-    opacity: 0.6,
-  },
-  submitButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    marginTop: 10,
   },
   footer: {
     textAlign: 'center',

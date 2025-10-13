@@ -7,7 +7,7 @@ import {
   Text,
   Easing,
 } from 'react-native';
-import { isUserLoggedIn } from '../../utils/auth';
+import { isUserLoggedIn } from '../../api/auth';
 
 const styles = StyleSheet.create({
   tabBarContainer: {

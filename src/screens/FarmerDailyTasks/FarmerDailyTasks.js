@@ -15,8 +15,8 @@ import {
   ScrollView,
 } from 'react-native';
 import { LinearGradient } from 'react-native-linear-gradient';
-import apiService from '../../utils/WorkAPI';
-import { getUserId } from '../../utils/auth';
+import apiService from '../../api/WorkAPI';
+import { getUserId } from '../../api/auth';
 import CommonHeader from '../../components/layout/header'; // Đảm bảo đường dẫn đúng
 import { Colors } from '../../constants/themes';
 
@@ -165,7 +165,7 @@ const WorkManagementApp = () => {
         working_day: formattedDate,
         user_id: userId,
       });
-      
+
       Alert.alert('Thành công', 'Công việc đã được tạo');
       resetForm();
       setModalVisible(false);
@@ -233,7 +233,6 @@ const WorkManagementApp = () => {
     }
   };
 
-  // Cấu hình rightActions cho CommonHeader
   const rightActions = [
     {
       icon: (
@@ -251,7 +250,7 @@ const WorkManagementApp = () => {
   // Render work item
   const renderWorkItem = ({ item }) => {
     const status = statusConfig[item.status] || statusConfig['Not Doing'];
-    
+
     return (
       <View style={styles.workItem}>
         <View style={styles.workHeader}>
@@ -320,7 +319,7 @@ const WorkManagementApp = () => {
   return (
     <SafeAreaView style={styles.container}>
       <CommonHeader
-        title="🎯 Quản lý công việc"
+        title=" Quản lý công việc"
         rightActions={rightActions}
         showLogo={false}
         showBackButton={true}
